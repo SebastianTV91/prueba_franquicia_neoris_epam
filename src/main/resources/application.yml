@@ -1,0 +1,30 @@
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: franquicias
+
+  r2dbc:
+    url: r2dbc:mysql://localhost:3306/franquicias_db
+    username: root
+    password: 12345678
+
+  jackson:
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    org.springframework.r2dbc: INFO
+    com.franquicias.api: DEBUG
