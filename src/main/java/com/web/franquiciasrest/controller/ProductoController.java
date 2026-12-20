@@ -27,4 +27,12 @@ public class ProductoController {
 
     }
 
+    @DeleteMapping("/sucursales/{sucursalId}/productos/{productoId}")
+    public Mono<ResponseEntity<Void>> eliminar(@PathVariable Long sucursalId, @PathVariable Long productoId) {
+
+        return productoService.eliminar(sucursalId, productoId)
+                .thenReturn(ResponseEntity.noContent().build());
+    }
+
+
 }

@@ -2,6 +2,7 @@ package com.web.franquiciasrest.service;
 
 import com.web.franquiciasrest.dto.request.ProductoRequestDTO;
 import com.web.franquiciasrest.dto.response.ProductoResponseDTO;
+import com.web.franquiciasrest.exception.BusinessException;
 import com.web.franquiciasrest.exception.ResourceNotFoundException;
 import com.web.franquiciasrest.model.Producto;
 import com.web.franquiciasrest.repository.FranquiciaRepository;
@@ -41,6 +42,47 @@ public class ProductoService {
                 })
 
                 .map(this::convertirAResponse);
+    }
+
+    public Mono<Void> eliminar(
+            Long sucursalId,
+            Long productoId) {
+
+        return sucursalRepository.findById(sucursalId)
+
+                .switchIfEmpty(Mono.error(
+                        new ResourceNotFoundException(
+                                "No existe la sucursal con ID: " + sucursalId
+                        )
+                ))
+
+                .flatMap(sucursal ->
+                        productoRepository.findById(productoId)
+
+                                .switchIfEmpty(Mono.error(
+                                        new ResourceNotFoundException(
+                                                "No existe el producto con ID: "
+                                                        + productoId
+                                        )
+                                ))
+
+                                .flatMap(producto -> {
+
+                                    if (!producto.getSucursalId()
+                                            .equals(sucursal.getId())) {
+
+                                        return Mono.error(
+                                                new BusinessException(
+                                                        "El producto no pertenece "
+                                                                + "a la sucursal indicada"
+                                                )
+                                        );
+                                    }
+
+                                    return productoRepository
+                                            .deleteById(productoId);
+                                })
+                );
     }
 
     private ProductoResponseDTO convertirAResponse(
