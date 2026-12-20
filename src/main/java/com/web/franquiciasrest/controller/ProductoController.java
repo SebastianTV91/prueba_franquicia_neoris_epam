@@ -1,6 +1,7 @@
 package com.web.franquiciasrest.controller;
 
 import com.web.franquiciasrest.dto.request.ProductoRequestDTO;
+import com.web.franquiciasrest.dto.request.StockRequestDTO;
 import com.web.franquiciasrest.dto.response.ProductoResponseDTO;
 import com.web.franquiciasrest.service.ProductoService;
 import jakarta.validation.Valid;
@@ -34,5 +35,12 @@ public class ProductoController {
                 .thenReturn(ResponseEntity.noContent().build());
     }
 
+    @PutMapping("/productos/{id}/stock")
+    public Mono<ResponseEntity<ProductoResponseDTO>> actualizarStock(@PathVariable Long id, @Valid @RequestBody StockRequestDTO request) {
+
+        return productoService.actualizarStock(id, request)
+                .map(ResponseEntity::ok);
+
+    }
 
 }

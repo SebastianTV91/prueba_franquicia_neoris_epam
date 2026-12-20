@@ -1,6 +1,7 @@
 package com.web.franquiciasrest.service;
 
 import com.web.franquiciasrest.dto.request.ProductoRequestDTO;
+import com.web.franquiciasrest.dto.request.StockRequestDTO;
 import com.web.franquiciasrest.dto.response.ProductoResponseDTO;
 import com.web.franquiciasrest.exception.BusinessException;
 import com.web.franquiciasrest.exception.ResourceNotFoundException;
@@ -83,6 +84,26 @@ public class ProductoService {
                                             .deleteById(productoId);
                                 })
                 );
+    }
+
+    public Mono<ProductoResponseDTO> actualizarStock(Long productoId, StockRequestDTO request) {
+
+        return productoRepository.findById(productoId)
+
+                .switchIfEmpty(Mono.error(
+                        new ResourceNotFoundException(
+                                "No existe el producto con ID: " + productoId
+                        )
+                ))
+
+                .flatMap(producto -> {
+
+                    producto.setStock(request.getStock());
+
+                    return productoRepository.save(producto);
+                })
+
+                .map(this::convertirAResponse);
     }
 
     private ProductoResponseDTO convertirAResponse(
