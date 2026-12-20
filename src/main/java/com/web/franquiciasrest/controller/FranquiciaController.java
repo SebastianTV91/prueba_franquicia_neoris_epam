@@ -1,31 +1,33 @@
 package com.web.franquiciasrest.controller;
 
-import com.web.franquiciasrest.dto.request.FranquiciaRequest;
-import com.web.franquiciasrest.entity.Franquicia;
+import com.web.franquiciasrest.dto.request.FranquiciaRequestDTO;
+import com.web.franquiciasrest.dto.response.FranquiciaResponseDTO;
 import com.web.franquiciasrest.service.FranquiciaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
 
 @RestController
-@RequestMapping("/api/v1/franquicias")
+@RequestMapping("/api/franquicias")
 @RequiredArgsConstructor
 public class FranquiciaController {
 
     private final FranquiciaService franquiciaService;
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Mono<Franquicia> crear(@Valid @RequestBody FranquiciaRequest request) {
+    public Mono<ResponseEntity<FranquiciaResponseDTO>> crear(@Valid @RequestBody FranquiciaRequestDTO request) {
 
-        Franquicia franquicia = Franquicia.builder()
-                .nombre(request.nombre())
-                .descripcion(request.descripcion())
-                .build();
+        return franquiciaService.crear(request)
+                .map(response -> ResponseEntity
+                                .status(HttpStatus.CREATED)
+                                .body(response));
 
-        return franquiciaService.crear(franquicia);
     }
 
 }

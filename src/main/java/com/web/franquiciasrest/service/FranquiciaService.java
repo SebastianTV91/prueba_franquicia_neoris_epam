@@ -1,7 +1,8 @@
 package com.web.franquiciasrest.service;
 
-import com.web.franquiciasrest.entity.Franquicia;
-import com.web.franquiciasrest.exception.BusinessException;
+import com.web.franquiciasrest.dto.request.FranquiciaRequestDTO;
+import com.web.franquiciasrest.dto.response.FranquiciaResponseDTO;
+import com.web.franquiciasrest.model.Franquicia;
 import com.web.franquiciasrest.repository.FranquiciaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -13,23 +14,24 @@ public class FranquiciaService {
 
     private final FranquiciaRepository franquiciaRepository;
 
-    public Mono<Franquicia> crear(Franquicia franquicia) {
+    public Mono<FranquiciaResponseDTO> crear(FranquiciaRequestDTO request) {
 
-        return franquiciaRepository.existsByNombre(franquicia.getNombre())
-                .flatMap(existe -> {
+        Franquicia franquicia = Franquicia.builder()
+                .nombre(request.getNombre().trim())
+                .build();
 
-                    if (existe) {
-                        return Mono.error(new BusinessException(
-                                "Ya existe una franquicia con ese nombre"
-                        ));
-                    }
+        return franquiciaRepository.save(franquicia)
+                .map(this::convertirAResponse);
 
-                    franquicia.setActiva(true);
+    }
 
-                    return franquiciaRepository.save(franquicia);
+    private FranquiciaResponseDTO convertirAResponse(
+            Franquicia franquicia) {
 
-                });
-
+        return FranquiciaResponseDTO.builder()
+                .id(franquicia.getId())
+                .nombre(franquicia.getNombre())
+                .build();
     }
 
 }

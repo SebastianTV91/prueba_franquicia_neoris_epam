@@ -1,18 +1,17 @@
 
-server:
-  port: 8080
-
 spring:
-  application:
-    name: franquicias
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
 
   r2dbc:
-    url: r2dbc:mysql://localhost:3306/franquicias_db
+    url: r2dbc:mysql://localhost:3306/franquicias_db?sslMode=DISABLED
     username: root
     password: 12345678
 
-  jackson:
-    default-property-inclusion: non_null
+server:
+  port: 8080
 
 management:
   endpoints:
@@ -22,9 +21,9 @@ management:
 
   endpoint:
     health:
-      show-details: always
+      show-details: never
 
 logging:
   level:
-    org.springframework.r2dbc: INFO
-    com.franquicias.api: DEBUG
+    org.springframework.data.r2dbc: DEBUG
+    io.asyncer.r2dbc.mysql: INFO
