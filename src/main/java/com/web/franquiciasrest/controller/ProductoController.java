@@ -1,0 +1,30 @@
+package com.web.franquiciasrest.controller;
+
+import com.web.franquiciasrest.dto.request.ProductoRequestDTO;
+import com.web.franquiciasrest.dto.response.ProductoResponseDTO;
+import com.web.franquiciasrest.service.ProductoService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
+
+@RestController
+@RequestMapping("/api")
+@RequiredArgsConstructor
+public class ProductoController {
+
+    private final ProductoService productoService;
+
+    @PostMapping("/sucursales/{sucursalId}/productos")
+    public Mono<ResponseEntity<ProductoResponseDTO>> crear(@PathVariable Long sucursalId, @Valid @RequestBody ProductoRequestDTO request) {
+
+        return productoService.crear(sucursalId, request)
+                .map(response -> ResponseEntity
+                                            .status(HttpStatus.CREATED)
+                                            .body(response));
+
+    }
+
+}

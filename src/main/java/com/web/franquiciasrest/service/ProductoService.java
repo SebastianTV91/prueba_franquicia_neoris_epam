@@ -1,0 +1,57 @@
+package com.web.franquiciasrest.service;
+
+import com.web.franquiciasrest.dto.request.ProductoRequestDTO;
+import com.web.franquiciasrest.dto.response.ProductoResponseDTO;
+import com.web.franquiciasrest.exception.ResourceNotFoundException;
+import com.web.franquiciasrest.model.Producto;
+import com.web.franquiciasrest.repository.FranquiciaRepository;
+import com.web.franquiciasrest.repository.ProductoRepository;
+import com.web.franquiciasrest.repository.SucursalRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import reactor.core.publisher.Mono;
+
+@Service
+@RequiredArgsConstructor
+public class ProductoService {
+
+    private final ProductoRepository productoRepository;
+    private final SucursalRepository sucursalRepository;
+    private final FranquiciaRepository franquiciaRepository;
+
+    public Mono<ProductoResponseDTO> crear(Long sucursalId, ProductoRequestDTO request) {
+
+        return sucursalRepository.findById(sucursalId)
+
+                .switchIfEmpty(Mono.error(
+                        new ResourceNotFoundException(
+                                "No existe la sucursal con ID:" + sucursalId
+                        )
+                ))
+
+                .flatMap(sucursal -> {
+
+                    Producto producto = Producto.builder()
+                            .nombre(request.getNombre().trim())
+                            .stock(request.getStock())
+                            .sucursalId(sucursal.getId())
+                            .build();
+
+                    return productoRepository.save(producto);
+                })
+
+                .map(this::convertirAResponse);
+    }
+
+    private ProductoResponseDTO convertirAResponse(
+            Producto producto) {
+
+        return ProductoResponseDTO.builder()
+                .id(producto.getId())
+                .nombre(producto.getNombre())
+                .stock(producto.getStock())
+                .sucursalId(producto.getSucursalId())
+                .build();
+    }
+
+}
