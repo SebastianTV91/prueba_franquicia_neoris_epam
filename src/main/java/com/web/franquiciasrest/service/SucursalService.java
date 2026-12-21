@@ -41,6 +41,26 @@ public class SucursalService {
                 .map(this::convertirAResponse);
     }
 
+    public Mono<SucursalResponseDTO> actualizar(Long id, SucursalRequestDTO request) {
+
+        return sucursalRepository.findById(id)
+
+                .switchIfEmpty(Mono.error(
+                        new ResourceNotFoundException(
+                                "No existe la sucursal con ID: " + id
+                        )
+                ))
+
+                .flatMap(sucursal -> {
+
+                    sucursal.setNombre(request.getNombre().trim());
+
+                    return sucursalRepository.save(sucursal);
+                })
+
+                .map(this::convertirAResponse);
+    }
+
     private SucursalResponseDTO convertirAResponse(
             Sucursal sucursal) {
 

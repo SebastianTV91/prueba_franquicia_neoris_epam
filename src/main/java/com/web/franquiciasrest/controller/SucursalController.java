@@ -26,4 +26,11 @@ public class SucursalController {
                         .body(response));
     }
 
+    @PutMapping("/sucursales/{id}")
+    public Mono<ResponseEntity<SucursalResponseDTO>> actualizar(@PathVariable Long id, @Valid @RequestBody SucursalRequestDTO request) {
+
+        return sucursalService.actualizar(id, request)
+                .map(ResponseEntity::ok);
+    }
+
 }
