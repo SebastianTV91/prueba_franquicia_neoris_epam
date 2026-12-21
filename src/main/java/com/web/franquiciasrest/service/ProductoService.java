@@ -1,5 +1,6 @@
 package com.web.franquiciasrest.service;
 
+import com.web.franquiciasrest.dto.request.ProductoNombreRequestDTO;
 import com.web.franquiciasrest.dto.request.ProductoRequestDTO;
 import com.web.franquiciasrest.dto.request.StockRequestDTO;
 import com.web.franquiciasrest.dto.response.ProductoResponseDTO;
@@ -99,6 +100,26 @@ public class ProductoService {
                 .flatMap(producto -> {
 
                     producto.setStock(request.getStock());
+
+                    return productoRepository.save(producto);
+                })
+
+                .map(this::convertirAResponse);
+    }
+
+    public Mono<ProductoResponseDTO> actualizarNombre(Long productoId, ProductoNombreRequestDTO request) {
+
+        return productoRepository.findById(productoId)
+
+                .switchIfEmpty(Mono.error(
+                        new ResourceNotFoundException(
+                                "No existe el producto con ID: " + productoId
+                        )
+                ))
+
+                .flatMap(producto -> {
+
+                    producto.setNombre(request.getNombre().trim());
 
                     return productoRepository.save(producto);
                 })

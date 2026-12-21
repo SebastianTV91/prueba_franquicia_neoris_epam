@@ -1,5 +1,6 @@
 package com.web.franquiciasrest.controller;
 
+import com.web.franquiciasrest.dto.request.ProductoNombreRequestDTO;
 import com.web.franquiciasrest.dto.request.ProductoRequestDTO;
 import com.web.franquiciasrest.dto.request.StockRequestDTO;
 import com.web.franquiciasrest.dto.response.ProductoResponseDTO;
@@ -41,6 +42,13 @@ public class ProductoController {
         return productoService.actualizarStock(id, request)
                 .map(ResponseEntity::ok);
 
+    }
+
+    @PutMapping("/productos/{id}")
+    public Mono<ResponseEntity<ProductoResponseDTO>> actualizarNombre(@PathVariable Long id, @Valid @RequestBody ProductoNombreRequestDTO request) {
+
+        return productoService.actualizarNombre(id, request)
+                .map(ResponseEntity::ok);
     }
 
 }
